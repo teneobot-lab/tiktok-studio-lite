@@ -1,0 +1,35 @@
+name: Build installer (manual)
+
+# Run from the Actions tab: "Build installer (manual)" -> "Run workflow".
+# The finished installer is attached to the run as an artifact.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: bridge/app/package-lock.json
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build single-file Windows installer
+        shell: pwsh
+        run: |
+          .\scripts\build_setup.ps1
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikTok-LIVE-Studio-Lite-Setup
+          path: target/release/TikTok-LIVE-Studio-Lite-Setup.exe
+          if-no-files-found: error
